@@ -1,0 +1,17 @@
+# Authors and Citation
+
+## Authors
+
+- **Naim Rashid**. Author, maintainer.
+
+## Citation
+
+Rashid N (2026). *evolveTrial: Adaptive Clinical Trial Utilities*. R
+package version 0.1.0.
+
+    @Manual{,
+      title = {evolveTrial: Adaptive Clinical Trial Utilities},
+      author = {Naim Rashid},
+      year = {2026},
+      note = {R package version 0.1.0},
+    }
