@@ -1,0 +1,13 @@
+^LICENSE\.md$
+^README\.Rmd$
+^CODE_OF_CONDUCT\.md$
+^evolveTrial\.Rproj$
+^\.Rproj\.user$
+^_pkgdown\.yml$
+^docs$
+^pkgdown$
+^\.github$
+^\.claude$
+^CLAUDE\.md$
+^AGENTS\.md$
+^gitapply\.patch$
