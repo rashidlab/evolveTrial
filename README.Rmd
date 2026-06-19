@@ -16,7 +16,7 @@ knitr::opts_chunk$set(
 # evolveTrial
 
 <!-- badges: start -->
-[![R-CMD-check](https://github.com/naimurashid/evolveTrial/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/naimurashid/evolveTrial/actions/workflows/R-CMD-check.yaml)
+[![R-CMD-check](https://anonymous.4open.science/r/evolveTrial/badge.svg)](https://anonymous.4open.science/r/evolveTrial)
 <!-- badges: end -->
 
 **evolveTrial** provides utilities for designing and simulating Bayesian adaptive platform and umbrella clinical trials. The package includes tools for:
@@ -36,15 +36,15 @@ Install the development version from GitHub using one of these methods:
 ```r
 # Using pak (fastest)
 install.packages("pak")
-pak::pak("naimurashid/evolveTrial")
+pak::pak("<anonymized>/evolveTrial")
 
 # Or using remotes
 install.packages("remotes")
-remotes::install_github("naimurashid/evolveTrial")
+remotes::install_github("<anonymized>/evolveTrial")
 
 # Or using devtools
 install.packages("devtools")
-devtools::install_github("naimurashid/evolveTrial")
+devtools::install_github("<anonymized>/evolveTrial")
 ```
 
 ### Dependencies
@@ -62,7 +62,7 @@ For development work with the latest features:
 
 ```r
 # Clone the repository
-git clone https://github.com/naimurashid/evolveTrial.git
+git clone https://anonymous.4open.science/r/evolveTrial
 
 # Load in R session
 devtools::load_all("path/to/evolveTrial")

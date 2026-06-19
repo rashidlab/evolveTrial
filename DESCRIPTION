@@ -1,11 +1,9 @@
 Package: evolveTrial
 Title: Adaptive Clinical Trial Utilities
 Version: 0.1.0
-Author: Naim Rashid [aut, cre]
-Maintainer: Naim Rashid <naim@unc.edu>
 Authors@R:
-    person(given = "Naim", family = "Rashid",
-           email = "naim@unc.edu",
+    person(given = "Anonymous", family = "Author",
+           email = "anonymous@example.com",
            role = c("aut","cre"))
 Description: Helpers for Bayesian adaptive platform/umbrella clinical trials, including simulation, decision rules, and reporting.
 License: file LICENSE

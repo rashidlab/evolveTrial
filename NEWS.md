@@ -1,6 +1,6 @@
 # evolveTrial 0.1.0
 
-Initial rashidlab release (clean snapshot). Same code as development
+Initial release (clean snapshot). Same code as development
 0.0.0.9001; version bumped for a tagged public-prep release.
 
 # evolveTrial 0.0.0.9001
