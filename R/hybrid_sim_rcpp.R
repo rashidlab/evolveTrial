@@ -1,3 +1,6 @@
+# Copyright (c) 2026. For not-for-profit research and educational use only; all
+# other rights reserved. See the LICENSE file for full terms.
+
 #' Rcpp-powered hybrid trial simulation wrapper
 #'
 #' Provides a high-level R interface to the C++ hybrid trial simulator,

@@ -1,3 +1,6 @@
+# Copyright (c) 2026. For not-for-profit research and educational use only; all
+# other rights reserved. See the LICENSE file for full terms.
+
 #' Null coalescing operator (for R < 4.4 compatibility)
 #' @keywords internal
 #' @noRd

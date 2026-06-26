@@ -1,3 +1,6 @@
+# Copyright (c) 2026. For not-for-profit research and educational use only; all
+# other rights reserved. See the LICENSE file for full terms.
+
 calculate_current_probs_vs_ref <- function(slCtrl, slTrt, args,
                                             ctrl_cache = NULL) {
   draws <- sample_vs_ref_medians(
