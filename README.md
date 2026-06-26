@@ -1,7 +1,7 @@
 # evolveTrial
 
 <!-- badges: start -->
-[![R-CMD-check](https://github.com/naimurashid/evolveTrial/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/naimurashid/evolveTrial/actions/workflows/R-CMD-check.yaml)
+[![R-CMD-check](https://github.com/rashidlab/evolveTrial/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/rashidlab/evolveTrial/actions/workflows/R-CMD-check.yaml)
 <!-- badges: end -->
 
 **evolveTrial** is an R package for designing and simulating Bayesian adaptive
@@ -90,21 +90,21 @@ package so the two can be loaded together in the same session.
 ```r
 # Using pak (recommended)
 install.packages("pak")
-pak::pak("naimurashid/evolveTrial")
+pak::pak("rashidlab/evolveTrial")
 
 # Or using remotes
 install.packages("remotes")
-remotes::install_github("naimurashid/evolveTrial")
+remotes::install_github("rashidlab/evolveTrial")
 
 # Or using devtools
 install.packages("devtools")
-devtools::install_github("naimurashid/evolveTrial")
+devtools::install_github("rashidlab/evolveTrial")
 ```
 
 ### Install from Local Source
 
 ```bash
-git clone https://github.com/naimurashid/evolveTrial.git
+git clone https://github.com/rashidlab/evolveTrial.git
 ```
 
 ```r
@@ -120,7 +120,7 @@ devtools::load_all("path/to/evolveTrial")
 | `compilation failed` or `make: not found` | Install Rtools (Windows) or Xcode CLI tools (macOS) |
 | `'RcppArmadillo.h' file not found` | `install.packages("RcppArmadillo")` then retry |
 | `library not found for -lgfortran` (macOS) | `brew install gcc` |
-| Installation times out | `remotes::install_github("naimurashid/evolveTrial", build_vignettes = FALSE)` |
+| Installation times out | `remotes::install_github("rashidlab/evolveTrial", build_vignettes = FALSE)` |
 
 ## Quick Start Examples
 
@@ -349,7 +349,7 @@ evolveTrial/
 
 ## Companion Package: BATON
 
-[**BATON**](https://github.com/naimurashid/BATON) (Bayesian Adaptive Trial
+[**BATON**](https://github.com/rashidlab/BATON) (Bayesian Adaptive Trial
 Optimization) provides constrained Bayesian optimization for calibrating
 evolveTrial designs. While evolveTrial evaluates operating characteristics for a
 given design configuration, BATON searches over the design space to find
