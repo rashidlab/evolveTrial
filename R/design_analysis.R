@@ -1,3 +1,6 @@
+# Copyright (c) 2026. For not-for-profit research and educational use only; all
+# other rights reserved. See the LICENSE file for full terms.
+
 #' Summarise simulation output by scenario and arm
 #'
 #' Aggregates the per-arm results returned by `run_scenarios()` and pivots them

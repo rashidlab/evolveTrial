@@ -1,3 +1,6 @@
+# Copyright (c) 2026. For not-for-profit research and educational use only; all
+# other rights reserved. See the LICENSE file for full terms.
+
 # posterior_cpp_dispatchers.R
 # Dispatcher functions that route to C++ or R implementations
 

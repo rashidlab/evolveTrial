@@ -1,3 +1,6 @@
+# Copyright (c) 2026. For not-for-profit research and educational use only; all
+# other rights reserved. See the LICENSE file for full terms.
+
 #' @keywords internal
 #' @importFrom data.table data.table as.data.table setnames rbindlist ":=" CJ setorder
 #' @importFrom ggplot2 ggplot aes geom_point geom_line geom_text geom_vline geom_hline facet_wrap

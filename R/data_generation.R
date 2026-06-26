@@ -1,3 +1,6 @@
+# Copyright (c) 2026. For not-for-profit research and educational use only; all
+# other rights reserved. See the LICENSE file for full terms.
+
 
 
 cum_person_time_arm <- function(state, arm, current_time, max_follow_up, interval_cutpoints) {
