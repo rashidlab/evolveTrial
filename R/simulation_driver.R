@@ -95,6 +95,24 @@
 #' @param max_trial_time Maximum calendar time (months) for the entire trial.
 #'   After this cutoff from trial start, the trial terminates regardless of
 #'   other stopping rules. Default is `Inf` (no time limit).
+#' @param looks_stop_at_final Logical. `FALSE` (default) reproduces 422eb40:
+#'   after enrolment completes, one interim check at the accrual-exit time and
+#'   then checks every `interim_calendar_beat` until `max_trial_time`, while
+#'   the final analysis is cut at
+#'   `T* = min(last enrolment + min_follow_up_at_final, max_trial_time)`.
+#'   `TRUE` runs post-enrolment checks only at last enrolment plus each
+#'   positive multiple of `interim_calendar_beat` strictly before `T*` (no
+#'   check at the accrual-exit time), so the final analysis at `T*` is the
+#'   next decision after the last such look. In vs-reference runs, `TRUE` also
+#'   skips the accrual-phase check at an arrival that would end enrolment
+#'   because no experimental arm can enrol (that arrival enrols nobody), and
+#'   skips grid points at or before a later accrual-phase look that stopped
+#'   the experimental arms, so look times are strictly increasing; and no
+#'   patient enrolls at or after `max_trial_time` (accrual stops, remaining
+#'   arms go to the same post-enrolment schedule and `T*`). With `min_follow_up_at_final = 0`
+#'   there is no post-enrolment look at all. The default is read from
+#'   `getOption("evolveTrial.looks_stop_at_final", FALSE)` so that callers that
+#'   do not pass the argument can set it globally.
 #' @param min_events_for_analysis **DEPRECATED**. Use \code{min_events_hc}
 #'   instead. Minimum events required for interim review (global gate).
 #' @param min_median_followup **DEPRECATED**. Use \code{min_median_followup_hc}
@@ -217,6 +235,8 @@ run_simulation_pure <- function(
     # NEW: max calendar time for entire trial (absolute cutoff from trial start)
     # After enrollment completes, interims continue until early stop or this cutoff
     max_trial_time = Inf,
+    # D1 option: FALSE = frozen 422eb40 (looks to max_trial_time); TRUE = looks only before the final time T*
+    looks_stop_at_final = getOption("evolveTrial.looks_stop_at_final", FALSE),
     # legacy info gates + calendar-beat interims
     min_events_for_analysis = NULL,
     min_median_followup = NULL,
@@ -251,6 +271,10 @@ run_simulation_pure <- function(
     return_variance = FALSE
 ) {
   cluster_type <- match.arg(cluster_type)
+  if (!is.logical(looks_stop_at_final) || length(looks_stop_at_final) != 1L ||
+      is.na(looks_stop_at_final)) {
+    stop("`looks_stop_at_final` must be TRUE or FALSE.", call. = FALSE)
+  }
 
   # Auto-detect optimal cluster type: FORK on Unix (faster), PSOCK on Windows
   if (cluster_type == "auto") {
@@ -516,6 +540,32 @@ run_simulation_pure <- function(
         interarrival <- rexp(1, rate = overall_accrual_rate)
         current_time <- current_time + interarrival
 
+        # looks_stop_at_final = TRUE (P6): enrollment cap at the end of the active period. An arrival at or after
+        # max_trial_time (boundary: an arrival at exactly max_trial_time does NOT enroll) enrolls nobody and fires no
+        # accrual-phase look, so no patient joins the enrollment count after the analysis dataset closes (T* <=
+        # max_trial_time). Accrual stops; arms still recruiting keep their enrolled counts and go to the
+        # post-enrollment schedule and final analysis below with T* = min(last_enroll_time + min_follow_up_at_final,
+        # max_trial_time), the same formula as after complete enrollment. FALSE keeps 422eb40 (no time cap on accrual).
+        if (looks_stop_at_final && current_time >= max_trial_time) {
+          current_time <- last_enroll_time  # the arrival never happened (previous event = last enrollment)
+          break
+        }
+
+        # looks_stop_at_final = TRUE (P6): an arrival that would end the loop through the vs-reference break below
+        # (no experimental arm can enroll) enrolls nobody, so it gets no rebalancing and no accrual-phase look.
+        # Without this, that phantom arrival could fire a look after the last enrollment, out of calendar order with
+        # the post-enrollment grid, or at or after T*. FALSE keeps the 422eb40 behavior (look first, then break).
+        if (looks_stop_at_final && isTRUE(compare_arms_option)) {
+          exp_idx0 <- which(arm_names != reference_arm_name)
+          exp_active0 <- exp_idx0[state$arm_status[arm_names[exp_idx0]] == "recruiting"]
+          exp_active0 <- exp_active0[state$enrolled_counts[arm_names[exp_active0]] <
+                                       max_total_patients_per_arm[arm_names[exp_active0]]]
+          if (length(exp_active0) == 0) {
+            current_time <- last_enroll_time  # the phantom arrival never happened (previous event = last enrollment)
+            break
+          }
+        }
+
         if (!rebalance_done && !is.null(rebalance_threshold)) {
           total_events <- 0L
           event_times_all <- numeric(0)
@@ -624,6 +674,7 @@ run_simulation_pure <- function(
         last_enroll_time <- current_time
       }
 
+      if (!looks_stop_at_final) {
       state <- interim_check(state, current_time, args_local, diagnostics = diagnostics)
 
       # POST-ENROLLMENT INTERIM CHECKS: Continue checking until early stop or max_trial_time
@@ -639,6 +690,26 @@ run_simulation_pure <- function(
         # Update current_time to reflect post-enrollment interims
         current_time <- min(post_enroll_time, max_trial_time)
       }
+      } else {
+        # looks_stop_at_final = TRUE (P6): post-enrollment looks at last_enroll_time + j * beat, j >= 1, only at
+        # calendar times strictly before the final analysis time T* used below (protocol amendment: intervals
+        # relative to the date of last enrollment). No look at j = 0.
+        t_star <- if (is.finite(max_trial_time)) {
+          min(last_enroll_time + min_follow_up_at_final, max_trial_time)
+        } else {
+          last_enroll_time + min_follow_up_at_final
+        }
+        # current_time is now the time of the last accrual-phase event: last_enroll_time, or a later real arrival
+        # whose accrual-phase look stopped the experimental arm(s) while the reference arm is still recruiting.
+        # Grid points at or before it are skipped so that look times stay strictly increasing.
+        post_enroll_time <- last_enroll_time
+        while (is.finite(t_star) && any(state$arm_status == "recruiting")) {
+          post_enroll_time <- post_enroll_time + interim_calendar_beat
+          if (post_enroll_time >= t_star) break
+          if (post_enroll_time <= current_time) next
+          state <- interim_check(state, post_enroll_time, args_local, diagnostics = diagnostics)
+        }
+      }  # end D1 option
 
       # Determine final analysis time:
       # - If all arms stopped early (efficacy/futility), use max(stop_time) - the actual interim time

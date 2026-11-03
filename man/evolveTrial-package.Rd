@@ -11,10 +11,5 @@ Helpers for Bayesian adaptive platform/umbrella clinical trials, including simul
 \author{
 \strong{Maintainer}: Anonymous Author \email{anonymous@example.com}
 
-Authors:
-\itemize{
-  \item Naim Rashid \email{naim@unc.edu}
-}
-
 }
 \keyword{internal}
