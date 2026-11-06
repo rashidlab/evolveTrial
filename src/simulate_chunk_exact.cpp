@@ -1295,15 +1295,16 @@ struct Acc {
       out.attr("names") = arm_names;
       return out;
     };
-    auto raw_list = [&](const std::vector<std::vector<double>>& v) -> SEXP {
+    auto raw_list = [&](const std::vector<std::vector<double>>& v) -> Rcpp::RObject {
       Rcpp::List out(A);
       for (int a = 0; a < A; a++) out[a] = Rcpp::NumericVector(v[a].begin(), v[a].end());
       out.attr("names") = arm_names;
       return out;
     };
-    SEXP final_n_raw = collect_raw_n ? raw_list(raw_n) : R_NilValue;
-    SEXP final_events_raw = return_variance ? raw_list(raw_ev) : R_NilValue;
-    SEXP final_time_raw = return_variance ? (SEXP) Rcpp::NumericVector(raw_time.begin(), raw_time.end()) : R_NilValue;
+    Rcpp::RObject final_n_raw = collect_raw_n ? raw_list(raw_n) : Rcpp::RObject(R_NilValue);
+    Rcpp::RObject final_events_raw = return_variance ? raw_list(raw_ev) : Rcpp::RObject(R_NilValue);
+    Rcpp::RObject final_time_raw = return_variance ? Rcpp::RObject(Rcpp::NumericVector(raw_time.begin(), raw_time.end()))
+                                                     : Rcpp::RObject(R_NilValue);
     return Rcpp::List::create(
         Rcpp::Named("sum_final_n") = named(sum_n),
         Rcpp::Named("sum_final_events") = named(sum_ev),

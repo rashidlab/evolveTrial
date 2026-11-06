@@ -58,6 +58,19 @@ the `Var_` proportion variances clamp p to [0, 1]. The old form gave -1.1e-16
 at 7 + 93 early stops in 100 trials, so `Var_Pr_Reach_Max_N` was negative.
 Every engine shares this summary. Values move by at most about 1e-16.
 
+## Raw-vector GC protection fix (2026-11-06)
+
+Both C++ engines held the per-trial raw lists `final_n_raw`,
+`final_events_raw` and `final_time_raw` as bare `SEXP` after the protecting
+`Rcpp::List` went out of scope, so a garbage collection during the next
+allocation could free them. The result was a silently wrong raw list or a
+crash (seen as worker deaths in a FORK cluster). They are now held as
+`Rcpp::RObject` (`src/simulate_chunk.cpp`, `src/simulate_chunk_exact.cpp`).
+Returned values are unchanged when no collection hits that window, and the
+summed outputs (`sum_*`) were never affected. New test
+`test-gc-raw-protect.R` runs both engines under `gctorture()`. No version
+change.
+
 ## Engine coverage at the close of phase 3 (2026-11-04)
 
 Phase 3 of the engine speed-up stops after P3-2. The fast engines (the exact
