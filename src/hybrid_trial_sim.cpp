@@ -255,6 +255,27 @@ arma::vec simulate_pwe_survival_batch_internal(int n, const arma::vec& lambda,
   return surv_times;
 }
 
+// verify/hybrid-weibull: Weibull event times by inverse CDF of S(t) = exp(-(t/scale)^shape), one R::runif per
+// patient in the same position as the exponential/PWE path (streams stay aligned).
+arma::vec simulate_weibull_survival_batch_internal(int n, double shape, double scale) {
+  arma::vec surv_times(n);
+  for (int i = 0; i < n; i++) {
+    double u = R::runif(0.0, 1.0);
+    surv_times(i) = scale * std::pow(-std::log(u), 1.0 / shape);
+  }
+  return surv_times;
+}
+
+// Test hook (verify/hybrid-weibull): DGP event-time draw for n patients exactly as simulate_hybrid_trial_cpp makes
+// it ("exponential" = the PWE path, "weibull" = the inverse-CDF path).
+// [[Rcpp::export]]
+arma::vec hybrid_dgp_times_test_cpp(int n, std::string event_model, arma::vec lambda, arma::vec interval_cutpoints,
+                                    double shape, double scale) {
+  if (event_model == "weibull") return simulate_weibull_survival_batch_internal(n, shape, scale);
+  if (event_model == "exponential") return simulate_pwe_survival_batch_internal(n, lambda, interval_cutpoints);
+  Rcpp::stop("event_model must be exponential or weibull");
+}
+
 // Compute interval metrics (events and exposure)
 void compute_interval_metrics(const std::vector<PatientRecord>& patients,
                               double analysis_time,
@@ -734,6 +755,26 @@ List simulate_hybrid_trial_cpp(List theta_list, List base_args_list, List scenar
   arma::vec lambda_ref = as<arma::vec>(scenario_params_list["lambda_ref"]);
   arma::vec lambda_hist = scenario_params_list.containsElementNamed("lambda_hist") ?
     as<arma::vec>(scenario_params_list["lambda_hist"]) : lambda_ref;
+  // verify/hybrid-weibull: explicit event_model switch (never inferred from weibull_shape); default exponential.
+  std::string event_model = scenario_params_list.containsElementNamed("event_model") ?
+    as<std::string>(scenario_params_list["event_model"]) : "exponential";
+  bool dgp_weibull = false;
+  double wb_shape = NA_REAL, wb_scale_ref = NA_REAL, wb_scale_exp = NA_REAL;
+  if (event_model == "weibull") {
+    if (!scenario_params_list.containsElementNamed("weibull_shape") ||
+        !scenario_params_list.containsElementNamed("weibull_scale_ref") ||
+        !scenario_params_list.containsElementNamed("weibull_scale_exp"))
+      Rcpp::stop("[simulate_hybrid_trial_cpp] event_model weibull needs weibull_shape, weibull_scale_ref, weibull_scale_exp");
+    wb_shape = as<double>(scenario_params_list["weibull_shape"]);
+    wb_scale_ref = as<double>(scenario_params_list["weibull_scale_ref"]);
+    wb_scale_exp = as<double>(scenario_params_list["weibull_scale_exp"]);
+    if (!(R_FINITE(wb_shape) && wb_shape > 0 && R_FINITE(wb_scale_ref) && wb_scale_ref > 0 &&
+          R_FINITE(wb_scale_exp) && wb_scale_exp > 0))
+      Rcpp::stop("[simulate_hybrid_trial_cpp] Weibull shape and scales must be finite and positive");
+    dgp_weibull = true;
+  } else if (event_model != "exponential") {
+    Rcpp::stop("[simulate_hybrid_trial_cpp] event_model must be exponential or weibull");
+  }
 
   // INPUT VALIDATION: Check lambda vector sizes match n_intervals
   if (static_cast<int>(lambda_exp.n_elem) != n_intervals) {
@@ -843,7 +884,9 @@ List simulate_hybrid_trial_cpp(List theta_list, List base_args_list, List scenar
 
       // Simulate patient events
       arma::vec& true_lambda = (a == 0) ? lambda_ref : lambda_exp;
-      arma::vec event_times = simulate_pwe_survival_batch_internal(can_enroll, true_lambda, interval_cutpoints);
+      arma::vec event_times = dgp_weibull ?
+        simulate_weibull_survival_batch_internal(can_enroll, wb_shape, (a == 0) ? wb_scale_ref : wb_scale_exp) :
+        simulate_pwe_survival_batch_internal(can_enroll, true_lambda, interval_cutpoints);
 
       for (int i = 0; i < can_enroll; i++) {
         PatientRecord p;

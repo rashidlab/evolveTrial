@@ -1,3 +1,24 @@
+# evolveTrial 0.0.0.9006
+
+## Merge of the hybrid Weibull switch into the engine branch (0.9.5 campaign build)
+
+This release merges `0d539b0` (tag `jasa-engine-seamless-weibull`, branch
+`verify/hybrid-weibull`) into the engine branch at `cf00d63`, so one build
+serves the single-arm, multi-arm and seamless (hybrid) analyses.
+
+* **Hybrid Weibull switch.** `compute_hybrid_oc_rcpp()` reads
+  `scenario_params$event_model` (`NULL`, `"exponential"` or `"weibull"`). With
+  `"weibull"` the hybrid data are drawn from a Weibull model with shape
+  `scenario_params$weibull_shape` at the same medians (scale
+  `median / log(2)^(1/shape)`), and the result echoes `event_model` and the
+  shape and scales. `NULL` (the default) leaves the scenario lists and the
+  result unchanged. `weibull_shape` alone never turns the switch on.
+* New C++ helper `hybrid_dgp_times_test_cpp()` (internal, for tests of the
+  event-time draws) in `src/hybrid_trial_sim.cpp`.
+* The only conflict was `DESCRIPTION` (`0.0.0.9005` against `0.0.0.9001.1`).
+  The engine-branch file is kept with the version set to `0.0.0.9006`. The
+  single-arm and multi-arm engines are unchanged by the merge.
+
 # evolveTrial 0.0.0.9005
 
 ## Fast engines cover bidirectional designs and the symmetric rule variant (phase 3, step P3-2)

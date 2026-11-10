@@ -143,6 +143,8 @@ compute_hybrid_oc_rcpp <- function(hybrid_theta, base_args, scenario_params,
       agg$efficacy_method <- results_list[[1]]$efficacy_method
       agg$futility_method <- results_list[[1]]$futility_method
       agg$results_by_scenario <- results_list[[1]]$results_by_scenario  # Approximate
+      agg$event_model <- results_list[[1]]$event_model   # verify/hybrid-weibull echo (NULL: not added)
+      agg$weibull <- results_list[[1]]$weibull
 
       return(agg)
     }
@@ -270,6 +272,31 @@ compute_hybrid_oc_rcpp <- function(hybrid_theta, base_args, scenario_params,
     lambda_exp = lambda_null_between
   )
 
+  # verify/hybrid-weibull: explicit switch scenario_params$event_model (NULL = exponential, unchanged lists).
+  # "weibull": Weibull DGP at the same medians, scale = median / log(2)^(1/shape); the lambdas stay (lambda_hist
+  # is the analysis comparator). Never inferred from weibull_shape, which historical runs always pass.
+  event_model <- scenario_params$event_model
+  weibull_echo <- NULL
+  if (!is.null(event_model)) {
+    if (!is.character(event_model) || length(event_model) != 1L || !event_model %in% c("exponential", "weibull"))
+      stop("scenario_params$event_model must be \"exponential\" or \"weibull\"")
+    if (event_model == "weibull") {
+      shp <- scenario_params$weibull_shape
+      if (!is.numeric(shp) || length(shp) != 1L || !is.finite(shp) || shp <= 0)
+        stop("event_model weibull needs a finite positive scenario_params$weibull_shape")
+      wsc <- function(m) m / log(2)^(1 / shp)
+      add_wb <- function(sc, m_ref, m_exp)
+        c(sc, list(event_model = "weibull", weibull_shape = shp, weibull_scale_ref = wsc(m_ref), weibull_scale_exp = wsc(m_exp)))
+      alt_scenario <- add_wb(alt_scenario, ref_median, exp_median)
+      null_scenario <- add_wb(null_scenario, ref_median, historical_median)
+      null_between_scenario <- add_wb(null_between_scenario, null_between_median, null_between_median)
+      weibull_echo <- list(shape = shp,
+        scales = rbind(alternative = c(ref = wsc(ref_median), exp = wsc(exp_median)),
+                       null_global = c(ref = wsc(ref_median), exp = wsc(historical_median)),
+                       null_between = c(ref = wsc(null_between_median), exp = wsc(null_between_median))))
+    }
+  }
+
   # Set seed if provided
   if (!is.null(seed)) set.seed(seed)
 
@@ -353,6 +380,10 @@ compute_hybrid_oc_rcpp <- function(hybrid_theta, base_args, scenario_params,
       )
     )
   )
+
+  # verify/hybrid-weibull echo: added only when the switch was passed (default result unchanged)
+  if (!is.null(event_model)) result$event_model <- event_model
+  if (!is.null(weibull_echo)) result$weibull <- weibull_echo
 
   # For dual_single_arm mode, add clarifying documentation
   if (trial_mode == "dual_single_arm") {

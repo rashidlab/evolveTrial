@@ -11,6 +11,22 @@ Rcpp::Rostream<true>&  Rcpp::Rcout = Rcpp::Rcpp_cout_get();
 Rcpp::Rostream<false>& Rcpp::Rcerr = Rcpp::Rcpp_cerr_get();
 #endif
 
+// hybrid_dgp_times_test_cpp
+arma::vec hybrid_dgp_times_test_cpp(int n, std::string event_model, arma::vec lambda, arma::vec interval_cutpoints, double shape, double scale);
+RcppExport SEXP _evolveTrial_hybrid_dgp_times_test_cpp(SEXP nSEXP, SEXP event_modelSEXP, SEXP lambdaSEXP, SEXP interval_cutpointsSEXP, SEXP shapeSEXP, SEXP scaleSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< int >::type n(nSEXP);
+    Rcpp::traits::input_parameter< std::string >::type event_model(event_modelSEXP);
+    Rcpp::traits::input_parameter< arma::vec >::type lambda(lambdaSEXP);
+    Rcpp::traits::input_parameter< arma::vec >::type interval_cutpoints(interval_cutpointsSEXP);
+    Rcpp::traits::input_parameter< double >::type shape(shapeSEXP);
+    Rcpp::traits::input_parameter< double >::type scale(scaleSEXP);
+    rcpp_result_gen = Rcpp::wrap(hybrid_dgp_times_test_cpp(n, event_model, lambda, interval_cutpoints, shape, scale));
+    return rcpp_result_gen;
+END_RCPP
+}
 // simulate_hybrid_trial_cpp
 List simulate_hybrid_trial_cpp(List theta_list, List base_args_list, List scenario_params_list);
 RcppExport SEXP _evolveTrial_simulate_hybrid_trial_cpp(SEXP theta_listSEXP, SEXP base_args_listSEXP, SEXP scenario_params_listSEXP) {
@@ -612,6 +628,7 @@ END_RCPP
 }
 
 static const R_CallMethodDef CallEntries[] = {
+    {"_evolveTrial_hybrid_dgp_times_test_cpp", (DL_FUNC) &_evolveTrial_hybrid_dgp_times_test_cpp, 6},
     {"_evolveTrial_simulate_hybrid_trial_cpp", (DL_FUNC) &_evolveTrial_simulate_hybrid_trial_cpp, 3},
     {"_evolveTrial_run_hybrid_simulations_cpp", (DL_FUNC) &_evolveTrial_run_hybrid_simulations_cpp, 4},
     {"_evolveTrial_compute_hybrid_oc_cpp", (DL_FUNC) &_evolveTrial_compute_hybrid_oc_cpp, 5},
